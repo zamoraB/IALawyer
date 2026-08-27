@@ -1,0 +1,27 @@
+## Secrets — NUNCA en git
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/.env
+**/.env.local
+
+## .NET
+bin/
+obj/
+*.user
+.vs/
+*.suo
+*.userprefs
+.idea/
+
+## Logs
+*.log
+logs/
+
+## Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+## OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,109 @@
+<div class="chat-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">⚖️</span>
+      <span class="app-name">Asistente Jurídico</span>
+    </div>
+    <div class="sidebar-body">
+      <p class="welcome">Buenos días, <strong>{{ userName() }}</strong></p>
+      <p class="description">
+        Describa su caso en detalle y recibirá un análisis jurídico basado
+        en normativa y jurisprudencia costarricense actualizada.
+      </p>
+      <div class="tips">
+        <p class="tips-title">Consejos para mejores resultados:</p>
+        <ul>
+          <li>Incluya fechas relevantes</li>
+          <li>Mencione las partes involucradas</li>
+          <li>Describa los hechos cronológicamente</li>
+          <li>Indique la materia si la conoce</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button mat-button (click)="logout()" class="logout-btn">
+        <mat-icon>logout</mat-icon> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main chat area -->
+  <main class="chat-main">
+    <div class="messages-area">
+      @if (messages().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">⚖️</div>
+          <h2>¿En qué le puedo ayudar?</h2>
+          <p>Describa su caso jurídico y analizaré la normativa y jurisprudencia aplicable.</p>
+        </div>
+      }
+
+      @for (msg of messages(); track msg.timestamp) {
+        <div class="message" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+          <div class="bubble">
+            @if (msg.role === 'user') {
+              <p>{{ msg.content }}</p>
+            } @else {
+              <div class="answer-content">
+                @if (msg.response?.insufficientEvidence) {
+                  <div class="warning-badge">
+                    <mat-icon>warning</mat-icon> Evidencia insuficiente
+                  </div>
+                }
+                @if (msg.response) {
+                  <div class="legal-area-badge">{{ msg.response.legalArea }}</div>
+                }
+                <p class="answer-text">{{ msg.content }}</p>
+
+                @if (msg.response?.citations?.length) {
+                  <div class="citations">
+                    <p class="citations-title">Fuentes citadas:</p>
+                    @for (cite of msg.response!.citations; track cite.url) {
+                      <a [href]="cite.url" target="_blank" rel="noopener" class="citation-link">
+                        <mat-icon>open_in_new</mat-icon>
+                        {{ cite.law }}{{ cite.article ? ' — Art. ' + cite.article : '' }}
+                      </a>
+                    }
+                  </div>
+                }
+
+                @if (msg.response?.disclaimer) {
+                  <p class="disclaimer">{{ msg.response!.disclaimer }}</p>
+                }
+              </div>
+            }
+            <span class="timestamp">{{ msg.timestamp | date:'HH:mm' }}</span>
+          </div>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="message assistant">
+          <div class="bubble typing">
+            <mat-spinner diameter="20" />
+            <span>Analizando su caso…</span>
+          </div>
+        </div>
+      }
+
+      <div #messagesEnd></div>
+    </div>
+
+    <!-- Input area -->
+    <div class="input-area">
+      <textarea
+        [formControl]="input"
+        (keydown)="onKeydown($event)"
+        placeholder="Describa su caso jurídico aquí… (mínimo 20 caracteres, Enter para enviar)"
+        rows="3"
+      ></textarea>
+      <button mat-fab
+              (click)="send()"
+              [disabled]="!input.value || input.value.length < 20 || loading()"
+              matTooltip="Enviar consulta (Enter)">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+  </main>
+</div>
